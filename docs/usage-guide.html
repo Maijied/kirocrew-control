@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kiro Crew &amp; Kiro IDE Usage Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 15mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      background: #ffffff;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #312e81 100%);
+      color: #f8fafc;
+      padding: 18px 22px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hero h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 9.2pt;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 8pt;
+      font-weight: 500;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 11px 13px;
+      background: #f8fafc;
+      break-inside: avoid;
+    }
+    .card-white {
+      background: #ffffff;
+    }
+    h2 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 7px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h2 span.tag {
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #4338ca;
+      background: #eef2ff;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    h3 {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #334155;
+      margin: 7px 0 4px;
+    }
+    p {
+      margin-bottom: 6px;
+    }
+    ul {
+      padding-left: 16px;
+      margin-bottom: 6px;
+    }
+    li {
+      margin-bottom: 3px;
+    }
+    code, pre {
+      font-family: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", monospace;
+    }
+    code {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 8.3pt;
+    }
+    td code {
+      white-space: nowrap;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 8.2pt;
+      line-height: 1.4;
+      overflow-x: auto;
+      margin: 5px 0 7px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      margin-top: 4px;
+    }
+    th, td {
+      text-align: left;
+      padding: 5px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
+    .note {
+      background: #eef2ff;
+      border-left: 3px solid #4f46e5;
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      color: #1e1b4b;
+      margin-top: 6px;
+    }
+    .warn {
+      background: #fffbeb;
+      border-left: 3px solid #d97706;
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      color: #78350f;
+      margin-top: 6px;
+    }
+    .section {
+      margin-bottom: 12px;
+      break-inside: avoid;
+    }
+    .footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 7.8pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Kiro Crew &amp; Kiro IDE — Quick Usage Guide</h1>
+        <p>Local workstation reference for Kiro Crew daemon, CLI workflows, Kiro IDE, and KiroCrew Control.</p>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="badge">kirocrew 0.15.0 (systemd)</span>
+      <span class="badge">Kiro IDE 1.7.25</span>
+      <span class="badge">kiro-cli 3.1.0 (Google Auth)</span>
+      <span class="badge">Gateway: localhost:5476</span>
+      <span class="badge">faiss-cpu + whisper.cpp + ffmpeg</span>
+      <span class="badge">claude-agent-acp 0.117.1 &amp; codex-acp 2.15.0</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Web Dashboard <span class="tag">Port 5476</span></h2>
+      <p>The background service <code>kirocrew.service</code> runs 24/7 on boot and binds <code>http://127.0.0.1:5476</code>.</p>
+      <pre>kirocrew token</pre>
+      <p>Open the printed <code>http://localhost:5476?token=...</code> URL in Chrome to access chat, sessions, subagents, cron jobs, memory graph, and settings.</p>
+      <h3>Remote Access (SSH Tunnel)</h3>
+      <pre>ssh -NL 5476:localhost:5476 Shohoz</pre>
+      <div class="note">
+        <strong>Dashboard-only toggles:</strong><br>
+        • <em>Settings → Computer Use</em> (desktop automation)<br>
+        • <em>Settings → Messaging Channels</em> (Slack, Discord, WhatsApp)
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Service &amp; Health <span class="tag">systemd</span></h2>
+      <p>Always manage the running server via service commands rather than starting a second <code>kirocrew gateway</code>.</p>
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>kirocrew service status</code></td><td>Check systemd unit status</td></tr>
+          <tr><td><code>kirocrew status</code></td><td>Uptime, sessions, RSS, lessons</td></tr>
+          <tr><td><code>kirocrew logs</code></td><td>Inspect gateway logs</td></tr>
+          <tr><td><code>kirocrew restart</code></td><td>Restart the background service</td></tr>
+          <tr><td><code>kirocrew doctor</code></td><td>Full dependency &amp; auth audit</td></tr>
+        </tbody>
+      </table>
+      <div class="warn">
+        <strong>Port rule:</strong> Do not run <code>kirocrew gateway</code> while <code>kirocrew.service</code> is active—both bind port <code>5476</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="section card card-white">
+    <h2><span>3. Terminal Workflows (<code>kirocrew chat</code> &amp; <code>kirocrew run</code>)</span> <span class="tag">CLI</span></h2>
+    <div class="grid-2" style="margin-bottom: 0;">
+      <div>
+        <h3>Interactive &amp; One-Shot Chat</h3>
+        <pre>kirocrew chat
+kirocrew chat -m "explain this module"
+git diff | kirocrew chat -m -
+kirocrew chat --model claude-sonnet-4.5</pre>
+        <h3>Resume &amp; Continue Sessions</h3>
+        <pre>kirocrew chat --list
+kirocrew chat --continue --or-new
+kirocrew chat --resume &lt;SESSION_ID&gt;</pre>
+      </div>
+      <div>
+        <h3>Autonomous Spec Execution</h3>
+        <pre>kirocrew run TASK.md
+kirocrew run TASK.md --fresh
+kirocrew run TASK.md --no-test
+kirocrew run TASK.md --timeout 3600</pre>
+        <h3>Headless Automation</h3>
+        <pre>kirocrew chat --headless \
+  --cwd /run/media/maizied/MyPassport/Projects/Imago \
+  --message-file TASK.md --until-done --json</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-white">
+      <h2>4. Available Models <span class="tag">kirocrew models</span></h2>
+      <table>
+        <thead>
+          <tr><th>Model Flag</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>auto</code></td><td>Configured default; picks optimal model per task</td></tr>
+          <tr><td><code>claude-sonnet-4.5</code></td><td>Claude Sonnet 4.5</td></tr>
+          <tr><td><code>claude-haiku-4.5</code></td><td>Claude Haiku 4.5</td></tr>
+          <tr><td><code>deepseek-3.2</code></td><td>DeepSeek V3.2 (experimental preview)</td></tr>
+          <tr><td><code>minimax-m2.5</code></td><td>MiniMax M2.5 (or <code>minimax-m2.1</code>)</td></tr>
+          <tr><td><code>glm-5</code></td><td>GLM 5</td></tr>
+          <tr><td><code>qwen3-coder-next</code></td><td>Qwen3 Coder Next (experimental preview)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card-white">
+      <h2><span>5. Kiro IDE, <code>kiro-cli</code> &amp; Control App</span> <span class="tag">Apps</span></h2>
+      <h3>Kiro IDE (v1.7.25)</h3>
+      <pre>kiro /run/media/maizied/MyPassport/Projects/&lt;repo&gt;</pre>
+      <h3>Direct <code>kiro-cli</code></h3>
+      <pre>kiro-cli chat
+kiro-cli --version   # 3.1.0 (Google signed in)</pre>
+      <h3>Privacy &amp; Relay Controls</h3>
+      <pre>kirocrew telemetry status | disable | enable
+kirocrew remote-control status | off | on</pre>
+      <h3>KiroCrew Control Desktop App</h3>
+      <pre>python3 /run/media/maizied/MyPassport/Projects/KiroCrew-Control/kirocrew_control.py</pre>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Location: /run/media/maizied/MyPassport/Projects/KiroCrew-Control</span>
+    <span>Config Home: ~/.kiro/crew | Unit: /etc/systemd/system/kirocrew.service</span>
+  </div>
+</body>
+</html>

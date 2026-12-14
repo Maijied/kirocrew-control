@@ -1,0 +1,78 @@
+{
+  "name": "kirocrew-control",
+  "version": "1.0.0",
+  "displayName": "Kiro Crew Control",
+  "description": "Unified workspace hub and workstation control addon for Kiro Crew and Kiro IDE. Browse local project libraries, inspect live daemon health and models, launch Kiro IDE, run spec workflows, and expose project discovery tools to agents via MCP.",
+  "author": "Maijied",
+  "license": "Apache-2.0",
+  "minKiroCrewVersion": "0.13.0",
+  "iconPath": "assets/icon.png",
+  "tags": [
+    "workspace",
+    "projects",
+    "ide",
+    "control",
+    "mcp"
+  ],
+  "highlights": [
+    "Live workstation overview: kirocrew.service status, Kiro IDE version, and available models",
+    "Browse and inspect every project repository in your workspace library",
+    "One-click Kiro IDE launch and on-demand diagnostics straight from the dashboard",
+    "Read-only stdio MCP server giving agents instant project catalog and health context",
+    "Includes standalone GTK4 desktop utility and printable A4 usage guide PDF"
+  ],
+  "useCases": [
+    "Manage your Kiro Crew daemon, inspect available models, and launch Kiro IDE across your project library from one dashboard tab."
+  ],
+  "configuration": [
+    "Optionally set PROJECTS_ROOT (defaults to /run/media/maizied/MyPassport/Projects) in the app environment."
+  ],
+  "agents": [
+    "agents/workspace-operator.json"
+  ],
+  "skills": [
+    "skills/passport-projects"
+  ],
+  "mcpServers": {
+    "kirocrew-control": {
+      "command": "python3",
+      "args": [
+        "backend/mcp_launch.py"
+      ],
+      "autoApprove": [
+        "list_passport_projects",
+        "get_project_summary",
+        "get_workstation_status",
+        "list_available_models"
+      ]
+    }
+  },
+  "permissions": {
+    "api": [
+      "/api/apps/kirocrew-control",
+      "/api/apps/kirocrew-control/*"
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/kirocrew-control",
+        "label": "Kiro Control",
+        "icon": "Terminal"
+      }
+    ]
+  },
+  "platform": {
+    "os": [
+      "linux",
+      "macos",
+      "windows"
+    ]
+  }
+}
