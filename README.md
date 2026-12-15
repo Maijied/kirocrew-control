@@ -1,31 +1,46 @@
 # Kiro Crew Control
 
-Unified workstation control app, Kiro Crew dashboard addon, MCP server, and usage reference for `/run/media/maizied/MyPassport/Projects`.
+Unified workstation control hub, Kiro Crew dashboard addon, stdio MCP server, GTK4 desktop utility, and printable usage reference for managing Kiro Crew, Kiro IDE, and local project repositories.
 
-## Contents
+## Features
 
-- `app.json` — Kiro Crew App manifest (UI page, Python backend, stdio MCP server, skill, and agent)
-- `backend/` — HTTP backend (`server.py`), shared library (`workspace_lib.py`), and stdio MCP server (`mcp_launch.py`, `mcp_server.py`)
-- `ui/` — React/Vite addon UI bundled to `ui/dist/index.mjs` using `@kirocrew/app-sdk`
-- `skills/passport-projects/SKILL.md` & `agents/workspace-operator.json` — Skill and agent definitions
-- `kirocrew_control.py` & `launch.sh` — Standalone GTK4/Libadwaita desktop app
-- `Kiro-Crew-Usage-Guide.pdf` & `docs/usage-guide.html` — Printable A4 quick-reference guide
-- `assets/icon.png` — Kiro Crew application icon
+- **Kiro Crew Dashboard Addon (`ui/dist/index.mjs`)**: Displays live `kirocrew.service` status, Kiro IDE version, available models, searchable project catalog, README/branch inspector, Kiro IDE launcher, and `kirocrew doctor` runner.
+- **Python Backend (`backend/server.py`)**: Serves `/health` and `/api/apps/kirocrew-control/*` routes for workstation telemetry and project inspection.
+- **Stdio MCP Server (`backend/mcp_launch.py`, `backend/mcp_server.py`)**: Exposes read-only tools (`list_passport_projects`, `get_project_summary`, `get_workstation_status`, `list_available_models`) to Kiro Crew agents.
+- **Skill & Agent**: Includes `skills/passport-projects/SKILL.md` and `agents/workspace-operator.json`.
+- **Standalone GTK4 Desktop App (`kirocrew_control.py`) & Usage PDF (`Kiro-Crew-Usage-Guide.pdf`)**: Manage services, terminal chats, spec runs, and dashboard tokens outside the browser.
 
-## Install as a Kiro Crew Addon
+## Installation & Third-Party Execution Requirement
+
+This app ships an executable Python backend (`backend/server.py`) and stdio MCP server (`backend/mcp_launch.py`). Kiro Crew blocks third-party executable apps (`app_execution_denied`) unless you trust the app when prompted in the dashboard **App Store** or explicitly allow third-party apps in your configuration:
 
 ```bash
-kirocrew app install /run/media/maizied/MyPassport/Projects/KiroCrew-Control
+kirocrew config set agent.apps_allow_third_party true
+```
+
+Install and enable from GitHub or a local clone:
+
+```bash
+kirocrew app install https://github.com/Maijied/kirocrew-control
 kirocrew app enable kirocrew-control
 ```
 
-## Run Standalone Desktop App
+Or from a local directory:
 
 ```bash
-python3 /run/media/maizied/MyPassport/Projects/KiroCrew-Control/kirocrew_control.py
+kirocrew app install /path/to/KiroCrew-Control
+kirocrew app enable kirocrew-control
 ```
 
-## Build UI & Test
+Set `PROJECTS_ROOT` in the environment if your project library is located outside `/run/media/maizied/MyPassport/Projects` (falls back to your home directory if that path does not exist).
+
+## Standalone Desktop App
+
+```bash
+python3 kirocrew_control.py
+```
+
+## Development & Testing
 
 ```bash
 cd ui && npm install && npm run typecheck && npm run build
