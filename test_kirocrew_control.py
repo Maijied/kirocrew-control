@@ -4,23 +4,39 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 import unittest
 import urllib.request
 from http.server import HTTPServer
+from pathlib import Path
+from unittest import mock
 
-from gi.repository import Gio, GLib
+try:
+    import gi
 
-import kirocrew_control as kc
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Gio, GLib
+
+    HAS_GTK = True
+except (ImportError, ValueError):
+    HAS_GTK = False
+
+if HAS_GTK:
+    import kirocrew_control as kc
+
 from backend import mcp_server, server, workspace_lib
 
 
 class TestHelpers(unittest.TestCase):
+    @unittest.skipUnless(HAS_GTK, "GTK4/Libadwaita not available")
     def test_extract_token_url(self) -> None:
         sample = "http://localhost:5476?token=abc.def.ghi\nThis sign-in URL is for the Kiro Crew."
         self.assertEqual(kc.extract_token_url(sample), "http://localhost:5476?token=abc.def.ghi")
         self.assertIsNone(kc.extract_token_url("no url here"))
 
+    @unittest.skipUnless(HAS_GTK, "GTK4/Libadwaita not available")
     def test_parse_models_output(self) -> None:
         sample = (
             "* auto               Auto  (default)\n"
@@ -34,19 +50,38 @@ class TestHelpers(unittest.TestCase):
             ["auto", "claude-sonnet-4.5", "qwen3-coder-next"],
         )
 
+    @unittest.skipUnless(HAS_GTK, "GTK4/Libadwaita not available")
     def test_list_project_dirs_includes_root_and_skips_hidden(self) -> None:
-        dirs = kc.list_project_dirs(kc.PROJECTS_ROOT)
-        self.assertEqual(dirs[0], kc.PROJECTS_ROOT)
-        self.assertTrue(all(not d.name.startswith(".") for d in dirs[1:]))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Alpha").mkdir()
+            (root / ".hidden").mkdir()
+            dirs = kc.list_project_dirs(root)
+            self.assertEqual(dirs, [root, root / "Alpha"])
 
+    @unittest.skipUnless(HAS_GTK, "GTK4/Libadwaita not available")
     def test_shlex_quote(self) -> None:
         self.assertEqual(kc.shlex_quote("a'b c"), "'a'\"'\"'b c'")
 
 
 class TestBackendAndMcp(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.sample_project = self.root / "SampleApp"
+        self.sample_project.mkdir()
+        (self.sample_project / "README.md").write_text("# SampleApp\nDemo readme.", encoding="utf-8")
+        (self.sample_project / "app.json").write_text("{}", encoding="utf-8")
+        self.env_patch = mock.patch.dict(os.environ, {"PROJECTS_ROOT": str(self.root)})
+        self.env_patch.start()
+
+    def tearDown(self) -> None:
+        self.env_patch.stop()
+        self.tmp.cleanup()
+
     def test_resolve_project_dir_blocks_escape(self) -> None:
         self.assertIsNone(workspace_lib.resolve_project_dir("../../etc"))
-        self.assertIsNotNone(workspace_lib.resolve_project_dir("KiroCrew-Control"))
+        self.assertEqual(workspace_lib.resolve_project_dir("SampleApp"), self.sample_project.resolve())
 
     def test_mcp_initialize_and_tools(self) -> None:
         init_res = mcp_server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
@@ -61,11 +96,12 @@ class TestBackendAndMcp(unittest.TestCase):
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "get_project_summary", "arguments": {"project": "KiroCrew-Control"}},
+            "params": {"name": "get_project_summary", "arguments": {"project": "SampleApp"}},
         })
         self.assertFalse(call_res["result"]["isError"])
         body = json.loads(call_res["result"]["content"][0]["text"])
-        self.assertEqual(body["name"], "KiroCrew-Control")
+        self.assertEqual(body["name"], "SampleApp")
+        self.assertIn("Demo readme.", body["readmePreview"])
 
     def test_http_backend_routes(self) -> None:
         httpd = HTTPServer(("127.0.0.1", 0), server.Handler)
@@ -78,7 +114,7 @@ class TestBackendAndMcp(unittest.TestCase):
                 self.assertEqual(json.loads(resp.read())["status"], "ok")
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/apps/kirocrew-control/projects", timeout=5) as resp:
                 data = json.loads(resp.read())
-                self.assertTrue(any(p["name"] == "KiroCrew-Control" for p in data["projects"]))
+                self.assertTrue(any(p["name"] == "SampleApp" for p in data["projects"]))
         finally:
             httpd.shutdown()
             httpd.server_close()
@@ -86,8 +122,8 @@ class TestBackendAndMcp(unittest.TestCase):
 
 class TestWindowSmoke(unittest.TestCase):
     @unittest.skipUnless(
-        bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")),
-        "No display server available",
+        HAS_GTK and bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")),
+        "No display server or GTK available",
     )
     def test_app_window_builds_and_closes(self) -> None:
         app = kc.KiroCrewControlApp()

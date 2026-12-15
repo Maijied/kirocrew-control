@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kirocrew-control"
+version = "1.1.0"
+description = "Unified workstation hub, dashboard UI addon, MCP server, and GTK4 utility for Kiro Crew and Kiro IDE."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Maizied Hasan", email = "mdshuvo40@gmail.com" },
+]
+keywords = ["kiro", "kirocrew", "mcp", "developer-tools", "gtk4"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/Maijied/kirocrew-control"
+Repository = "https://github.com/Maijied/kirocrew-control"
+Issues = "https://github.com/Maijied/kirocrew-control/issues"
+Changelog = "https://github.com/Maijied/kirocrew-control/blob/main/CHANGELOG.md"
+
+[project.scripts]
+kirocrew-control = "kirocrew_control:main"
+
+[tool.setuptools]
+py-modules = ["kirocrew_control"]
+packages = ["backend"]
