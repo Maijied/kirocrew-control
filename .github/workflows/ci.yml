@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install Python GTK bindings
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+
+      - name: Validate manifest, package, and Python tests
+        run: |
+          python3 -m py_compile kirocrew_control.py backend/*.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("app.json").read_text())
+          assert manifest["name"] == "kirocrew-control"
+          assert manifest["version"]
+          assert Path(manifest["iconPath"]).is_file()
+          assert Path("ui", manifest["ui"]["entry"]).is_file()
+          assert Path(manifest["backend"]["entryPoint"]).is_file()
+          PY
+          PYTHONPATH=. python3 -m unittest -v test_kirocrew_control.py
+
+      - name: Typecheck and build UI bundle
+        working-directory: ui
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          test -f dist/index.mjs

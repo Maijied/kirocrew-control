@@ -25,19 +25,23 @@ kirocrew app install https://github.com/Maijied/kirocrew-control
 kirocrew app enable kirocrew-control
 ```
 
-Or from a local directory:
+Or from a release pack archive on [GitHub Releases](https://github.com/Maijied/kirocrew-control/releases):
 
 ```bash
-kirocrew app install /path/to/KiroCrew-Control
+tar -xzf kirocrew-control-v1.1.0-pack.tar.gz
+kirocrew app install ./kirocrew-control-v1.1.0
 kirocrew app enable kirocrew-control
 ```
 
 Set `PROJECTS_ROOT` in the environment if your project library is located outside `/run/media/maizied/MyPassport/Projects` (falls back to your home directory if that path does not exist).
 
-## Standalone Desktop App
+## Standalone Desktop App & Python Package
 
 ```bash
 python3 kirocrew_control.py
+# Or install as a Python package:
+pip install .
+kirocrew-control
 ```
 
 ## Development & Testing
@@ -46,3 +50,13 @@ python3 kirocrew_control.py
 cd ui && npm install && npm run typecheck && npm run build
 cd .. && python3 -m unittest -v test_kirocrew_control.py
 ```
+
+## Legal, Policies & Governance
+
+- [License (Apache-2.0)](LICENSE) and [Notice](NOTICE)
+- [Terms of Use](TERMS.md)
+- [Privacy Policy](PRIVACY.md)
+- [Security Policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
