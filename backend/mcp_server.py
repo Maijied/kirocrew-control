@@ -1,4 +1,4 @@
-"""Read-only stdio MCP server exposing Passport Projects and workstation status."""
+"""Read-only stdio MCP server for the configured projects folder."""
 
 from __future__ import annotations
 
@@ -17,16 +17,16 @@ _INTERNAL_ERROR = -32603
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "list_passport_projects",
-        "description": "List project directories in the Passport Projects library with git, README, app.json, and TASK.md flags.",
+        "description": "List project directories in the folder configured on the Kiro Crew Control page, with git, README, app.json, and TASK.md flags.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "get_project_summary",
-        "description": "Inspect a project inside Passport Projects: git branch, top-level files, and README preview.",
+        "description": "Inspect a project in the configured projects folder: git branch, top-level files, and README preview.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "project": {"type": "string", "description": "Folder name or absolute path inside Projects."},
+                "project": {"type": "string", "description": "Folder name or absolute path inside the configured projects folder."},
             },
             "required": ["project"],
             "additionalProperties": False,
@@ -34,7 +34,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "get_workstation_status",
-        "description": "Report live kirocrew.service status, Kiro IDE version, telemetry/remote-control flags, and available models.",
+        "description": "Report Linux system-service status where available, Kiro IDE version, telemetry/remote-control status, and available models.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -46,11 +46,14 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    def list_configured_projects() -> dict[str, Any]:
+        root = workspace_lib.projects_root()
+        if root is None:
+            return {"error": "Choose a project folder in Kiro Crew Control first.", "projects": []}
+        return {"root": str(root), "projects": workspace_lib.list_projects(root)}
+
     handlers: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
-        "list_passport_projects": lambda _a: {
-            "root": str(workspace_lib.projects_root()),
-            "projects": workspace_lib.list_projects(),
-        },
+        "list_passport_projects": lambda _a: list_configured_projects(),
         "get_project_summary": lambda a: workspace_lib.get_project_summary(str(a.get("project", ""))),
         "get_workstation_status": lambda _a: workspace_lib.get_workstation_status(),
         "list_available_models": lambda _a: {"models": workspace_lib.get_workstation_status().get("models", [])},
@@ -76,7 +79,7 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any] | None:
             "result": {
                 "protocolVersion": _PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "kirocrew-control", "version": "1.0.0"},
+                "serverInfo": {"name": "kirocrew-control", "version": "1.2.0"},
             },
         }
     if method == "tools/list":

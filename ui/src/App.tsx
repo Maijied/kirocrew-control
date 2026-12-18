@@ -21,14 +21,15 @@ interface ModelEntry {
 }
 
 interface StatusPayload {
-  projectsRoot: string
+  projectsRoot: string | null
+  configured: boolean
   projectCount: number
   serviceState: string
   serviceActive: boolean
   kirocrewVersion: string
   kiroIdeVersion: string
   telemetryEnabled: boolean
-  remoteControlEnabled: boolean
+  remoteControlEnabled: boolean | null
   models: ModelEntry[]
 }
 
@@ -63,17 +64,20 @@ export default function KiroCrewControlApp() {
   const [selected, setSelected] = useState<ProjectSummary | null>(null)
   const [doctorOut, setDoctorOut] = useState<string>('')
   const [busyDoctor, setBusyDoctor] = useState(false)
+  const [folder, setFolder] = useState('')
+  const [savingFolder, setSavingFolder] = useState(false)
 
   const loadAll = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
       const [st, pr] = await Promise.all([
-        api.get<StatusPayload>('/api/apps/kirocrew-control/status'),
-        api.get<{ projects: ProjectItem[] }>('/api/apps/kirocrew-control/projects'),
+        api.get<StatusPayload>('/apps/kirocrew-control/api/status'),
+        api.get<{ projects: ProjectItem[] }>('/apps/kirocrew-control/api/projects'),
       ])
       setStatus(st)
       setProjects(pr.projects || [])
+      setFolder(st.projectsRoot || '')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -96,7 +100,7 @@ export default function KiroCrewControlApp() {
   async function inspectProject(name: string) {
     try {
       const summary = await api.get<ProjectSummary>(
-        `/api/apps/kirocrew-control/project?name=${encodeURIComponent(name)}`,
+        `/apps/kirocrew-control/api/project?name=${encodeURIComponent(name)}`,
       )
       setSelected(summary)
     } catch (err) {
@@ -107,7 +111,7 @@ export default function KiroCrewControlApp() {
   async function launchIde(projectPath: string) {
     try {
       const res = await api.post<{ ok: boolean; launched?: string; error?: string }>(
-        '/api/apps/kirocrew-control/launch-ide',
+        '/apps/kirocrew-control/api/launch-ide',
         { project: projectPath },
       )
       if (res.ok) {
@@ -124,7 +128,7 @@ export default function KiroCrewControlApp() {
     setBusyDoctor(true)
     try {
       const res = await api.post<{ exitCode: number; output: string }>(
-        '/api/apps/kirocrew-control/doctor',
+        '/apps/kirocrew-control/api/doctor',
         {},
       )
       setDoctorOut(res.output || `Exited with ${res.exitCode}`)
@@ -135,11 +139,25 @@ export default function KiroCrewControlApp() {
     }
   }
 
+  async function saveFolder() {
+    setSavingFolder(true)
+    try {
+      await api.post('/apps/kirocrew-control/api/settings', { projectsRoot: folder })
+      notify('Projects folder saved', { type: 'success' })
+      setSelected(null)
+      await loadAll()
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not save projects folder', { type: 'error' })
+    } finally {
+      setSavingFolder(false)
+    }
+  }
+
   return (
     <>
       <PageHeader
         title="Kiro Crew Control"
-        subtitle={status ? `Workspace Library: ${status.projectsRoot}` : 'Workstation & Passport Projects Hub'}
+        subtitle={status?.projectsRoot ? `Projects folder: ${status.projectsRoot}` : 'Choose a projects folder to begin'}
         actions={
           <div className="flex gap-2">
             <Btn onClick={() => void loadAll()}>Refresh</Btn>
@@ -154,11 +172,26 @@ export default function KiroCrewControlApp() {
         <ErrorNotice message={error} />
 
         <div className="grid gap-3.5 grid-cols-[repeat(auto-fit,minmax(160px,1fr))]">
-          <StatCard label="Service" value={status ? status.serviceState : '…'} accent={Boolean(status?.serviceActive)} />
+          <StatCard label="Linux system service" value={status ? status.serviceState : '…'} accent={Boolean(status?.serviceActive)} />
           <StatCard label="Kiro IDE" value={status ? status.kiroIdeVersion : '…'} />
           <StatCard label="Projects" value={status ? String(status.projectCount) : '…'} />
           <StatCard label="Models" value={status ? String(status.models.length) : '…'} />
         </div>
+
+        <Card>
+          <CardTitle>Projects folder</CardTitle>
+          <p className="text-xs text-muted my-2">Choose an existing folder containing your project directories. The page and agent tools use the same folder.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              aria-label="Projects folder path"
+              className="min-w-[240px] flex-1 rounded border border-border bg-transparent px-3 py-2 text-sm"
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              placeholder="/home/you/projects"
+            />
+            <Btn primary busy={savingFolder} onClick={() => void saveFolder()}>Save folder</Btn>
+          </div>
+        </Card>
 
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -176,7 +209,7 @@ export default function KiroCrewControlApp() {
             <EmptyState
               icon={<Folder size={28} />}
               title="No matching projects"
-              subtitle="Check your filter or PROJECTS_ROOT configuration."
+              subtitle={status?.configured ? 'Check your filter or add projects to this folder.' : 'Choose a projects folder above.'}
             />
           ) : (
             <div className="divide-y divide-border">

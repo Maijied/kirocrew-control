@@ -1,9 +1,9 @@
 {
   "name": "kirocrew-control",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "displayName": "Kiro Crew Control",
-  "description": "Unified workspace hub and workstation control addon for Kiro Crew and Kiro IDE. Browse local project libraries, inspect live daemon health and models, launch Kiro IDE, run spec workflows, and expose project discovery tools to agents via MCP.",
-  "author": "Maijied",
+  "description": "A Lorapok Labs product for browsing a chosen projects folder, inspecting workstation status, launching Kiro IDE, and sharing project discovery tools with Kiro Crew agents.",
+  "author": "Mohammad Maizied Hasan Majumder",
   "license": "Apache-2.0",
   "minKiroCrewVersion": "0.13.0",
   "iconPath": "assets/icon.png",
@@ -13,6 +13,10 @@
     "assets/screenshot-main.png"
   ],
   "links": [
+    {
+      "label": "Lorapok Labs",
+      "url": "https://lorapok.tech"
+    },
     {
       "label": "Source Repository",
       "url": "https://github.com/Maijied/kirocrew-control"
@@ -42,17 +46,17 @@
     "mcp"
   ],
   "highlights": [
-    "Live workstation overview: kirocrew.service status, Kiro IDE version, and available models",
-    "Browse and inspect every project repository in your workspace library",
+    "Workstation overview: Linux system-service status, Kiro IDE version, and available models",
+    "Choose a projects folder, then browse and inspect its repositories",
     "One-click Kiro IDE launch and on-demand diagnostics straight from the dashboard",
     "Read-only stdio MCP server giving agents instant project catalog and health context",
-    "Includes standalone GTK4 desktop utility and printable A4 usage guide PDF"
+    "Read-only MCP tools share the dashboard's chosen projects folder"
   ],
   "useCases": [
-    "Manage your Kiro Crew daemon, inspect available models, and launch Kiro IDE across your project library from one dashboard tab."
+    "Inspect workstation status and launch Kiro IDE across a chosen projects folder from one dashboard tab."
   ],
   "configuration": [
-    "Optionally set PROJECTS_ROOT (defaults to /run/media/maizied/MyPassport/Projects) in the app environment."
+    "Choose an existing projects folder on the app page. The backend and MCP tools share this setting."
   ],
   "agents": [
     "agents/workspace-operator.json"
@@ -65,19 +69,12 @@
       "command": "python3",
       "args": [
         "backend/mcp_launch.py"
-      ],
-      "autoApprove": [
-        "list_passport_projects",
-        "get_project_summary",
-        "get_workstation_status",
-        "list_available_models"
       ]
     }
   },
   "permissions": {
     "api": [
-      "/api/apps/kirocrew-control",
-      "/api/apps/kirocrew-control/*"
+      "/apps/kirocrew-control/api"
     ]
   },
   "backend": {

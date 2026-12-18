@@ -18,7 +18,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parent
-PROJECTS_ROOT = Path("/run/media/maizied/MyPassport/Projects")
+PROJECTS_ROOT = Path(os.environ.get("PROJECTS_ROOT", str(Path.home() / "Projects"))).expanduser()
 PDF_GUIDE_PATH = APP_DIR / "Kiro-Crew-Usage-Guide.pdf"
 APP_ICON_PATH = APP_DIR / "assets" / "icon.png"
 CHROME_MAIZIED = Path.home() / ".local" / "bin" / "chrome-maizied"
@@ -51,9 +51,9 @@ KIRO_BIN = resolve_bin("kiro", "/usr/bin/kiro")
 
 
 def list_project_dirs(root: Path) -> list[Path]:
-    """Return sorted visible directories inside the Passport Projects folder."""
+    """Return sorted visible directories inside the standalone utility's folder."""
     if not root.is_dir():
-        return [Path.home()]
+        return [root]
     dirs = [
         entry
         for entry in sorted(root.iterdir(), key=lambda p: p.name.lower())
