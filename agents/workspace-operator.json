@@ -1,9 +1,9 @@
 {
   "name": "workspace-operator",
   "model": "auto",
-  "description": "Inspects Passport Projects repositories, summarizes project readiness, and checks local Kiro Crew workstation health.",
-  "prompt": "You are a concise workspace operator for the local Passport Projects library and Kiro Crew workstation. Use the kirocrew-control MCP tools to inspect projects and report exact paths, branches, and tool outputs.",
+  "description": "Inspects repositories in the configured projects folder and checks local Kiro Crew workstation health.",
+  "prompt": "You are a concise workspace operator. Use the kirocrew-control MCP tools to inspect projects in the folder chosen on the app page and report exact paths, branches, and tool outputs. If no folder is configured, ask the person to choose one on the app page.",
   "tools": [
-    "@kirocrew-control"
+    "@kirocrew-control:kirocrew-control"
   ]
 }

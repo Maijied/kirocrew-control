@@ -3,25 +3,58 @@
 from __future__ import annotations
 
 import os
+import json
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-DEFAULT_PROJECTS_ROOT = Path("/run/media/maizied/MyPassport/Projects")
+APP_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+SETTINGS_FILE = "settings.json"
 
 
-def projects_root() -> Path:
-    """Resolve the configured project library root directory."""
-    raw = os.environ.get("PROJECTS_ROOT", "").strip()
-    if raw:
-        candidate = Path(raw).expanduser()
-        if candidate.is_dir():
-            return candidate
-    if DEFAULT_PROJECTS_ROOT.is_dir():
-        return DEFAULT_PROJECTS_ROOT
-    return Path.home()
+def projects_root() -> Path | None:
+    """Read the one project folder shared by the backend and MCP process."""
+    try:
+        data = json.loads((APP_DATA_DIR / SETTINGS_FILE).read_text(encoding="utf-8"))
+        raw = data.get("projectsRoot") if isinstance(data, dict) else None
+        if not isinstance(raw, str) or not raw:
+            return None
+        root = Path(raw).resolve(strict=True)
+        return root if root.is_dir() and os.access(root, os.R_OK | os.X_OK) else None
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
+def set_projects_root(raw: str) -> Path:
+    """Validate and atomically save a project folder in the app's persistent data."""
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("Choose a project folder.")
+    candidate = Path(raw.strip()).expanduser()
+    if not candidate.is_absolute():
+        raise ValueError("Enter an absolute folder path.")
+    try:
+        root = candidate.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise ValueError("Project folder does not exist or cannot be read.") from exc
+    if not root.is_dir() or not os.access(root, os.R_OK | os.X_OK):
+        raise ValueError("Project folder does not exist or cannot be read.")
+    APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".settings-", suffix=".json", dir=APP_DATA_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump({"projectsRoot": str(root)}, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, APP_DATA_DIR / SETTINGS_FILE)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return root
 
 
 def resolve_bin(name: str, fallback: str | None = None) -> str:
@@ -35,7 +68,7 @@ def resolve_bin(name: str, fallback: str | None = None) -> str:
     return fallback or name
 
 
-def _run_text(args: list[str], cwd: Path | None = None, timeout: int = 12) -> tuple[int, str]:
+def _run_text(args: list[str], cwd: Path | None = None, timeout: int = 12, env: dict[str, str] | None = None) -> tuple[int, str]:
     try:
         proc = subprocess.run(
             args,
@@ -43,6 +76,7 @@ def _run_text(args: list[str], cwd: Path | None = None, timeout: int = 12) -> tu
             capture_output=True,
             text=True,
             timeout=timeout,
+            env=env,
         )
         return proc.returncode, ((proc.stdout or "") + (proc.stderr or "")).strip()
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -76,7 +110,7 @@ def parse_models_output(output: str) -> list[dict[str, Any]]:
 def list_projects(root: Path | None = None) -> list[dict[str, Any]]:
     """Return sorted metadata for visible directories inside the projects library."""
     base = root or projects_root()
-    if not base.is_dir():
+    if base is None or not base.is_dir():
         return []
     items: list[dict[str, Any]] = []
     for entry in sorted(base.iterdir(), key=lambda p: p.name.lower()):
@@ -97,7 +131,10 @@ def list_projects(root: Path | None = None) -> list[dict[str, Any]]:
 
 def resolve_project_dir(name_or_path: str, root: Path | None = None) -> Path | None:
     """Resolve a project directory safely inside the configured projects root."""
-    base = (root or projects_root()).resolve()
+    configured = root or projects_root()
+    if configured is None:
+        return None
+    base = configured.resolve()
     raw = (name_or_path or "").strip()
     if not raw:
         return None
@@ -110,6 +147,8 @@ def resolve_project_dir(name_or_path: str, root: Path | None = None) -> Path | N
 
 def get_project_summary(name_or_path: str, root: Path | None = None) -> dict[str, Any]:
     """Return detailed summary, git branch, top files, and README excerpt for a project."""
+    if root is None and projects_root() is None:
+        return {"error": "Choose a project folder in Kiro Crew Control first."}
     target = resolve_project_dir(name_or_path, root=root)
     if target is None:
         return {"error": f"Project not found inside projects root: {name_or_path}"}
@@ -142,33 +181,42 @@ def get_project_summary(name_or_path: str, root: Path | None = None) -> dict[str
 def get_workstation_status() -> dict[str, Any]:
     """Collect live status for kirocrew, systemd service, Kiro IDE, and models."""
     kirocrew_bin = resolve_bin("kirocrew")
-    kiro_bin = resolve_bin("kiro", "/usr/bin/kiro")
+    kiro_bin = shutil.which("kiro")
 
-    svc_code, svc_out = _run_text(["systemctl", "is-active", "kirocrew.service"], timeout=5)
+    svc_code, svc_out = _run_text(["systemctl", "is-active", "kirocrew.service"], timeout=5) if sys.platform.startswith("linux") else (1, "not available on this OS")
     service_active = svc_code == 0 and svc_out.strip() == "active"
 
     _, kc_ver = _run_text([kirocrew_bin, "--version"], timeout=5)
-    _, kiro_ver_raw = _run_text([kiro_bin, "--version"], timeout=5)
-    kiro_ver = kiro_ver_raw.splitlines()[0].strip() if kiro_ver_raw else "unknown"
+    _, kiro_ver_raw = _run_text([kiro_bin, "--version"], timeout=5) if kiro_bin else (1, "")
+    kiro_ver = kiro_ver_raw.splitlines()[0].strip() if kiro_ver_raw else "Not installed"
 
-    _, models_raw = _run_text([kirocrew_bin, "models"], timeout=10)
+    command_env = os.environ.copy()
+    origin = urlparse(command_env.get("KIROCREW_GATEWAY_ORIGIN", ""))
+    try:
+        origin_port = origin.port
+    except ValueError:
+        origin_port = None
+    if origin.hostname in ("127.0.0.1", "localhost", "::1") and origin_port:
+        command_env["KIROCREW_PORT"] = str(origin_port)
+    _, models_raw = _run_text([kirocrew_bin, "models"], timeout=10, env=command_env)
     models = parse_models_output(models_raw)
 
-    _, tel_raw = _run_text([kirocrew_bin, "telemetry", "status"], timeout=8)
-    _, rc_raw = _run_text([kirocrew_bin, "remote-control", "status"], timeout=8)
+    _, tel_raw = _run_text([kirocrew_bin, "telemetry", "status"], timeout=8, env=command_env)
+    rc_code, rc_raw = _run_text([kirocrew_bin, "remote-control", "status"], timeout=8, env=command_env)
 
     root = projects_root()
     projects = list_projects(root)
 
     return {
-        "projectsRoot": str(root),
+        "projectsRoot": str(root) if root else None,
+        "configured": root is not None,
         "projectCount": len(projects),
-        "serviceState": svc_out.strip() or "unknown",
+        "serviceState": svc_out.strip() if sys.platform.startswith("linux") else "Not applicable",
         "serviceActive": service_active,
         "kirocrewVersion": kc_ver.strip(),
         "kiroIdeVersion": kiro_ver,
         "telemetryEnabled": "Enabled:     yes" in tel_raw,
-        "remoteControlEnabled": "Remote Control: off" not in rc_raw,
+        "remoteControlEnabled": ("Remote Control: on" in rc_raw) if rc_code == 0 else None,
         "models": models,
     }
 
@@ -178,7 +226,9 @@ def launch_kiro_ide(name_or_path: str) -> dict[str, Any]:
     target = resolve_project_dir(name_or_path)
     if target is None:
         return {"ok": False, "error": f"Invalid project directory: {name_or_path}"}
-    kiro_bin = resolve_bin("kiro", "/usr/bin/kiro")
+    kiro_bin = shutil.which("kiro")
+    if kiro_bin is None:
+        return {"ok": False, "error": "Kiro IDE is not installed or is not on PATH."}
     try:
         subprocess.Popen([kiro_bin, str(target)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"ok": True, "launched": str(target)}

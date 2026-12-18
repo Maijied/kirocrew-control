@@ -2,6 +2,13 @@
 
 All notable changes to **Kiro Crew Control** are documented in this file.
 
+## [1.2.0] - 2026-12-18
+### Fixed
+- Route the dashboard through Kiro Crew's app backend proxy and verify its signed requests.
+- Share an explicitly chosen projects folder between the dashboard and MCP tools without scanning a default home folder.
+- Keep health checks responsive during slow commands and clarify unavailable Kiro IDE, model, and service states.
+- Correct the agent MCP reference and app trust and feature documentation.
+
 ## [1.1.0] - 2026-12-15
 ### Added
 - Full Apache-2.0 license text with copyright notice, `NOTICE`, `TERMS.md`, `PRIVACY.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `CONTRIBUTING.md`.

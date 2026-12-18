@@ -260,7 +260,7 @@ kirocrew run TASK.md --no-test
 kirocrew run TASK.md --timeout 3600</pre>
         <h3>Headless Automation</h3>
         <pre>kirocrew chat --headless \
-  --cwd /run/media/maizied/MyPassport/Projects/Imago \
+  --cwd /path/to/projects/my-repo \
   --message-file TASK.md --until-done --json</pre>
       </div>
     </div>
@@ -287,8 +287,8 @@ kirocrew run TASK.md --timeout 3600</pre>
 
     <div class="card card-white">
       <h2><span>5. Kiro IDE, <code>kiro-cli</code> &amp; Control App</span> <span class="tag">Apps</span></h2>
-      <h3>Kiro IDE (v1.7.25)</h3>
-      <pre>kiro /run/media/maizied/MyPassport/Projects/&lt;repo&gt;</pre>
+      <h3>Kiro IDE</h3>
+      <pre>kiro /path/to/projects/&lt;repo&gt;</pre>
       <h3>Direct <code>kiro-cli</code></h3>
       <pre>kiro-cli chat
 kiro-cli --version   # 3.1.0 (Google signed in)</pre>
@@ -296,12 +296,12 @@ kiro-cli --version   # 3.1.0 (Google signed in)</pre>
       <pre>kirocrew telemetry status | disable | enable
 kirocrew remote-control status | off | on</pre>
       <h3>KiroCrew Control Desktop App</h3>
-      <pre>python3 /run/media/maizied/MyPassport/Projects/KiroCrew-Control/kirocrew_control.py</pre>
+      <pre>python3 /path/to/kirocrew-control/kirocrew_control.py</pre>
     </div>
   </div>
 
   <div class="footer">
-    <span>Location: /run/media/maizied/MyPassport/Projects/KiroCrew-Control</span>
+    <span>Choose your projects folder on the Kiro Crew Control app page</span>
     <span>Config Home: ~/.kiro/crew | Unit: /etc/systemd/system/kirocrew.service</span>
   </div>
 </body>
