@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kirocrew-control"
 version = "1.2.0"
-description = "Unified workstation hub, dashboard UI addon, MCP server, and GTK4 utility for Kiro Crew and Kiro IDE."
+description = "Lorapok Labs project workspace app and MCP tools for Kiro Crew and Kiro IDE."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [
-  { name = "Maizied Hasan", email = "mdshuvo40@gmail.com" },
+  { name = "Mohammad Maizied Hasan Majumder", email = "mdshuvo40@gmail.com" },
 ]
 keywords = ["kiro", "kirocrew", "mcp", "developer-tools", "gtk4"]
 classifiers = [

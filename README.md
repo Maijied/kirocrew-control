@@ -1,5 +1,7 @@
 # Kiro Crew Control
 
+A **Lorapok Labs** product by **Mohammad Maizied Hasan Majumder**.
+
 Kiro Crew dashboard app and read-only MCP server for inspecting a chosen projects folder and local workstation status. The repository also includes a separate GTK4 desktop utility.
 
 ## Features

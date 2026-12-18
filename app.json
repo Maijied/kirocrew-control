@@ -2,8 +2,8 @@
   "name": "kirocrew-control",
   "version": "1.2.0",
   "displayName": "Kiro Crew Control",
-  "description": "Browse a chosen projects folder, inspect workstation status, launch Kiro IDE, and expose project discovery tools to agents from Kiro Crew.",
-  "author": "Maijied",
+  "description": "A Lorapok Labs product for browsing a chosen projects folder, inspecting workstation status, launching Kiro IDE, and sharing project discovery tools with Kiro Crew agents.",
+  "author": "Mohammad Maizied Hasan Majumder",
   "license": "Apache-2.0",
   "minKiroCrewVersion": "0.13.0",
   "iconPath": "assets/icon.png",
@@ -13,6 +13,10 @@
     "assets/screenshot-main.png"
   ],
   "links": [
+    {
+      "label": "Lorapok Labs",
+      "url": "https://lorapok.tech"
+    },
     {
       "label": "Source Repository",
       "url": "https://github.com/Maijied/kirocrew-control"

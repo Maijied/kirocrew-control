@@ -11,6 +11,7 @@ Kiro Crew Control is designed for local workstation operation:
 ## Supported Versions
 | Version | Supported |
 |---------|-----------|
+| 1.2.x   | Yes       |
 | 1.1.x   | Yes       |
 | 1.0.x   | Security fixes only |
 

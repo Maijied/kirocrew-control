@@ -8,6 +8,7 @@ All notable changes to **Kiro Crew Control** are documented in this file.
 - Share an explicitly chosen projects folder between the dashboard and MCP tools without scanning a default home folder.
 - Keep health checks responsive during slow commands and clarify unavailable Kiro IDE, model, and service states.
 - Correct the agent MCP reference and app trust and feature documentation.
+- State Lorapok Labs product ownership and the author's full name consistently in store and package metadata.
 
 ## [1.1.0] - 2026-12-15
 ### Added
