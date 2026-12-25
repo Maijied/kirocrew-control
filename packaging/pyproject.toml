@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "kirocrew-control"
 version = "1.2.0"
 description = "Lorapok Labs project workspace app and MCP tools for Kiro Crew and Kiro IDE."
-readme = "README.md"
+readme = "../README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [
@@ -33,5 +33,6 @@ Changelog = "https://github.com/Maijied/kirocrew-control/blob/main/CHANGELOG.md"
 kirocrew-control = "kirocrew_control:main"
 
 [tool.setuptools]
+package-dir = { "" = ".." }
 py-modules = ["kirocrew_control"]
 packages = ["backend"]
